@@ -16,11 +16,13 @@ export function Navbar({ hideBrandLogo = false }: NavbarProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeTimer = useRef<number | null>(null);
 
+  const isDarkHeroTop = pathname === '/' && !scrolled && !openMega;
+
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener('scroll', onScroll);
@@ -56,7 +58,7 @@ export function Navbar({ hideBrandLogo = false }: NavbarProps) {
       <motion.div className="scroll-progress" style={{ scaleX }} aria-hidden="true" />
 
       <header
-        className={`site-header${scrolled ? ' is-scrolled' : ''}`}
+        className={`site-header${scrolled ? ' is-scrolled' : ''}${isDarkHeroTop ? ' is-hero-dark' : ''}`}
         onMouseLeave={handleLeave}
       >
         <div className="nav-inner">
@@ -64,7 +66,11 @@ export function Navbar({ hideBrandLogo = false }: NavbarProps) {
             <img
               src="/renga-logo.png"
               alt="Renga Technologies"
-              style={{ opacity: hideBrandLogo ? 0 : 1, transition: 'opacity 0.2s ease' }}
+              style={{
+                opacity: hideBrandLogo ? 0 : 1,
+                filter: isDarkHeroTop ? 'brightness(0) invert(1)' : 'none',
+                transition: 'opacity 0.2s ease, filter 0.35s ease',
+              }}
             />
           </Link>
 
@@ -124,7 +130,7 @@ export function Navbar({ hideBrandLogo = false }: NavbarProps) {
           </nav>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Link to="/contact" className="btn btn-primary nav-cta">
+            <Link to="/contact" className={`btn nav-cta ${isDarkHeroTop ? 'btn-light' : 'btn-primary'}`}>
               Start a Conversation
             </Link>
             <button
